@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CalculatorApp" parent="Theme.Material3.DynamicColors.Light">
+        <item name="android:fontFamily">@font/jost</item>
+        <item name="fontFamily">@font/jost</item>
+        <!-- 或者如果父主题没有 NoActionBar，就手动加这行 -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+   <style name="ShapeAppearanceOverlay.App.Circle" parent="">
+       <item name="cornerSize">50%</item>
+       <item name="android:fontFamily">@font/jost</item>
+       <item name="fontFamily">@font/jost</item>
+   </style>
+
+    <style name="ShapeAppearanceOverlay.App.Corner" parent="">
+        <item name="cornerSize">16dp</item>
+    </style>
+
+
+</resources>

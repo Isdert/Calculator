@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 默认 MD3E 颜色 -->
+    <color name="md_theme_light_primary">#6750A4</color>
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#EADDFF</color>
+    <color name="md_theme_light_onPrimaryContainer">#21005D</color>
+    <color name="md_theme_light_secondary">#625B71</color>
+    <color name="md_theme_light_onSecondary">#FFFFFF</color>
+    <color name="md_theme_light_secondaryContainer">#E8DEF8</color>
+    <color name="md_theme_light_onSecondaryContainer">#1D192B</color>
+    <color name="md_theme_light_tertiary">#7D5260</color>
+    <color name="md_theme_light_onTertiary">#FFFFFF</color>
+    <color name="md_theme_light_tertiaryContainer">#FFD8E4</color>
+    <color name="md_theme_light_onTertiaryContainer">#31111D</color>
+    <color name="md_theme_light_error">#B3261E</color>
+    <color name="md_theme_light_onError">#FFFFFF</color>
+    <color name="md_theme_light_errorContainer">#F9DEDC</color>
+    <color name="md_theme_light_onErrorContainer">#410E0B</color>
+    <color name="md_theme_light_background">#FFFBFE</color>
+    <color name="md_theme_light_onBackground">#1C1B1F</color>
+    <color name="md_theme_light_surface">#FFFBFE</color>
+    <color name="md_theme_light_onSurface">#1C1B1F</color>
+    <color name="md_theme_light_surfaceVariant">#E7E0EC</color>
+    <color name="md_theme_light_onSurfaceVariant">#49454F</color>
+    <color name="md_theme_light_outline">#79747E</color>
+    <color name="md_theme_light_outlineVariant">#CAC4D0</color>
+    <color name="md_theme_light_surfaceContainerHighest">#F7F2FA</color>
+
+    <!-- 紫色主题颜色 -->
+    <color name="purple_primary">#9C27B0</color>
+    <color name="purple_onPrimary">#FFFFFF</color>
+    <color name="purple_primaryContainer">#F3E5F5</color>
+    <color name="purple_onPrimaryContainer">#4A148C</color>
+    <color name="purple_secondary">#7B1FA2</color>
+    <color name="purple_onSecondary">#FFFFFF</color>
+    <color name="purple_secondaryContainer">#E1BEE7</color>
+    <color name="purple_onSecondaryContainer">#4A148C</color>
+    <color name="purple_tertiary">#8E24AA</color>
+    <color name="purple_onTertiary">#FFFFFF</color>
+    <color name="purple_tertiaryContainer">#F3E5F5</color>
+    <color name="purple_onTertiaryContainer">#4A148C</color>
+
+    <!-- 粉色主题颜色 -->
+    <color name="pink_primary">#E91E63</color>
+    <color name="pink_onPrimary">#FFFFFF</color>
+    <color name="pink_primaryContainer">#FCE4EC</color>
+    <color name="pink_onPrimaryContainer">#880E4F</color>
+    <color name="pink_secondary">#C2185B</color>
+    <color name="pink_onSecondary">#FFFFFF</color>
+    <color name="pink_secondaryContainer">#FAD7DC</color>
+    <color name="pink_onSecondaryContainer">#880E4F</color>
+    <color name="pink_tertiary">#D81B60</color>
+    <color name="pink_onTertiary">#FFFFFF</color>
+    <color name="pink_tertiaryContainer">#FCE4EC</color>
+    <color name="pink_onTertiaryContainer">#880E4F</color>
+
+    <!-- 绿色主题颜色 -->
+    <color name="green_primary">#4CAF50</color>
+    <color name="green_onPrimary">#FFFFFF</color>
+    <color name="green_primaryContainer">#E8F5E9</color>
+    <color name="green_onPrimaryContainer">#1B5E20</color>
+    <color name="green_secondary">#388E3C</color>
+    <color name="green_onSecondary">#FFFFFF</color>
+    <color name="green_secondaryContainer">#C8E6C9</color>
+    <color name="green_onSecondaryContainer">#1B5E20</color>
+    <color name="green_tertiary">#2E7D32</color>
+    <color name="green_onTertiary">#FFFFFF</color>
+    <color name="green_tertiaryContainer">#E8F5E9</color>
+    <color name="green_onTertiaryContainer">#1B5E20</color>
+
+    <!-- 橙色主题颜色 -->
+    <color name="orange_primary">#FF9800</color>
+    <color name="orange_onPrimary">#FFFFFF</color>
+    <color name="orange_primaryContainer">#FFF3E0</color>
+    <color name="orange_onPrimaryContainer">#E65100</color>
+    <color name="orange_secondary">#F57C00</color>
+    <color name="orange_onSecondary">#FFFFFF</color>
+    <color name="orange_secondaryContainer">#FFE0B2</color>
+    <color name="orange_onSecondaryContainer">#E65100</color>
+    <color name="orange_tertiary">#FB8C00</color>
+    <color name="orange_onTertiary">#FFFFFF</color>
+    <color name="orange_tertiaryContainer">#FFF3E0</color>
+    <color name="orange_onTertiaryContainer">#E65100</color>
+</resources>

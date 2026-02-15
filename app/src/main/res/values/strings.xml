@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Calculator</string>
+
+    <string name="app_icon">应用图标</string>
+    <string name="app_version">v1.8.0</string>
+
+    <string name="news">新闻</string>
+    <string name="github">GitHub</string>
+
+    <string name="about_developer">了解开发者</string>
+    <string name="developer_name">Isdert Falero</string>
+    <string name="developer_bio">学习 | 开发 | 设计</string>
+    <string name="developer_avatar">开发者头像</string>
+
+    <!-- 对话框相关 -->
+    <string name="more_options">更多选项</string>
+    <string name="change_theme">更改主题颜色</string>
+    <string name="about">关于</string>
+</resources>
