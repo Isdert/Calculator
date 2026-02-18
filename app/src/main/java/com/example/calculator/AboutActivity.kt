@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.appbar.MaterialToolbar
+import android.widget.LinearLayout
 
 class AboutActivity : AppCompatActivity() {
     companion object {
@@ -37,6 +38,10 @@ class AboutActivity : AppCompatActivity() {
         // GitHub点击跳转
         findViewById<View>(R.id.btn_github).setOnClickListener {
             openUrl("https://github.com/Isdert") // 替换为你的GitHub链接
+        }
+        findViewById<LinearLayout>(R.id.ll_license).setOnClickListener {
+            val intent = Intent(this, LicenseActivity::class.java)
+            startActivity(intent)
         }
     }
 

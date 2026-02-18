@@ -14,6 +14,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CalculatorApp">
         <activity
+            android:name=".LicenseActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Calculator"
+            android:label="开源许可证"/>
+        <activity
             android:name=".AboutActivity"
             android:exported="false"
             android:label="关于"

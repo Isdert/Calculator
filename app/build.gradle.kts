@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.aboutlib.plugin)
 }
 
 android {
@@ -13,7 +14,7 @@ android {
         minSdk = 31
         targetSdk = 36
         versionCode = 1
-        versionName = "1.8.8"
+        versionName = "1.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -68,4 +69,6 @@ dependencies {
     implementation("com.google.android.material:material:1.11.0")
     implementation("org.mozilla:rhino:1.7.14")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation(libs.aboutlib.compose)
+    implementation(libs.aboutlib.core)
 }

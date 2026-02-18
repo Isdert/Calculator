@@ -30,8 +30,6 @@ import android.view.animation.AccelerateInterpolator
 import android.animation.ArgbEvaluator
 import androidx.core.content.ContextCompat
 
-
-
 class MainActivity : AppCompatActivity() {
     companion object {
         private const val PREFS_NAME = "CalculatorPrefs"
@@ -44,7 +42,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scientificPanel: View
     private val historyList = mutableListOf<String>()
 
-    // 科学面板展开动画
     private fun openPanel(view: View) {
         view.visibility = View.VISIBLE
         view.alpha = 0f
@@ -56,18 +53,14 @@ class MainActivity : AppCompatActivity() {
             .start()
     }
 
-    // 科学面板关闭动画
     private fun closePanel(view: View) {
         view.animate()
             .alpha(0f)
             .scaleY(0.95f)
             .setDuration(200)
-            .withEndAction {
-                view.visibility = View.GONE
-            }
+            .withEndAction { view.visibility = View.GONE }
             .start()
     }
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         applySavedTheme()
@@ -81,29 +74,18 @@ class MainActivity : AppCompatActivity() {
         initAllButtons()
         loadHistory()
 
-        findViewById<View>(R.id.btn_history).setOnClickListener {
-            showHistoryDialog()
-        }
-
-        findViewById<ImageButton>(R.id.btn_more).setOnClickListener {
-            showMoreOptionsDialog()
-        }
-
+        findViewById<View>(R.id.btn_history).setOnClickListener { showHistoryDialog() }
+        findViewById<ImageButton>(R.id.btn_more).setOnClickListener { showMoreOptionsDialog() }
         findViewById<View>(R.id.btn_toggle).setOnClickListener {
-            if (scientificPanel.visibility == View.VISIBLE) {
-                closePanel(scientificPanel)
-            } else {
-                openPanel(scientificPanel)
-            }
+            if (scientificPanel.visibility == View.VISIBLE) closePanel(scientificPanel)
+            else openPanel(scientificPanel)
         }
     }
 
     private fun applySavedTheme() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val index = prefs.getInt(THEME_KEY, -1) // -1 代表动态取色（默认）
-        if (index != -1) {
-            setTheme(getThemeResId(index))
-        }
+        val index = prefs.getInt(THEME_KEY, -1)
+        if (index != -1) setTheme(getThemeResId(index))
     }
 
     private fun getThemeResId(index: Int): Int {
@@ -120,7 +102,6 @@ class MainActivity : AppCompatActivity() {
     fun applyThemeAndRestart(index: Int) {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putInt(THEME_KEY, index).apply()
-        val intent = intent
         finish()
         startActivity(intent)
     }
@@ -143,9 +124,18 @@ class MainActivity : AppCompatActivity() {
             findViewById(R.id.btn_add), findViewById(R.id.btn_sub),
             findViewById(R.id.btn_mul), findViewById(R.id.btn_div)
         )
+
+        // ========== 这里是你要的：禁止连续运算符 +* / ×÷ 直接拦截 ==========
         operatorButtons.forEach { btn ->
             btn.setOnClickListener {
                 resetResultAnimation()
+                val current = tvExpression.text.toString()
+                if (current.isNotEmpty()) {
+                    val last = current.last()
+                    if (last in "+-×÷") {
+                        return@setOnClickListener // 直接禁止，不输入
+                    }
+                }
                 tvExpression.append(btn.text.toString())
                 updateResult()
             }
@@ -166,10 +156,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<MaterialButton>(R.id.btn_eq).setOnClickListener {
-            onEqualsClick()
-        }
-
+        findViewById<MaterialButton>(R.id.btn_eq).setOnClickListener { onEqualsClick() }
         findViewById<MaterialButton>(R.id.btn_dot).setOnClickListener {
             resetResultAnimation()
             tvExpression.append(".")
@@ -181,11 +168,7 @@ class MainActivity : AppCompatActivity() {
             val current = tvExpression.text.toString()
             val openCount = current.count { it == '(' }
             val closeCount = current.count { it == ')' }
-            if (openCount > closeCount) {
-                tvExpression.append(")")
-            } else {
-                tvExpression.append("(")
-            }
+            tvExpression.append(if (openCount > closeCount) ")" else "(")
             updateResult()
         }
 
@@ -198,14 +181,12 @@ class MainActivity : AppCompatActivity() {
         val scientificButtons = listOf<MaterialButton>(
             findViewById(R.id.btn_sqrt), findViewById(R.id.btn_pi), findViewById(R.id.btn_pow),
             findViewById(R.id.btn_fact), findViewById(R.id.btn_sin), findViewById(R.id.btn_cos),
-            findViewById(R.id.btn_tan), findViewById(R.id.btn_ln), findViewById(R.id.btn_log),
-            findViewById(R.id.btn_e)
+            findViewById(R.id.btn_tan), findViewById(R.id.btn_ln), findViewById(R.id.btn_log), findViewById(R.id.btn_e)
         )
 
         fun getScientificText(btn: MaterialButton): String {
             return when (btn.id) {
-                R.id.btn_sqrt, R.id.btn_sin, R.id.btn_cos, R.id.btn_tan, R.id.btn_ln, R.id.btn_log ->
-                    "${btn.text}("
+                R.id.btn_sqrt, R.id.btn_sin, R.id.btn_cos, R.id.btn_tan, R.id.btn_ln, R.id.btn_log -> "${btn.text}("
                 else -> btn.text.toString()
             }
         }
@@ -221,18 +202,70 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateResult() {
-        val expr = tvExpression.text.toString()
+        val expr = tvExpression.text.toString().trim()
         if (expr.isBlank()) {
             tvResult.text = ""
             return
         }
+
+        val lastChar = expr.last()
+
+        // 结尾是运算符：只算前面部分
+        if (lastChar in "+-×÷") {
+            val safeExpr = expr.substring(0, expr.length - 1)
+            if (safeExpr.isNotBlank()) {
+                try {
+                    val result = evaluate(safeExpr)
+                    tvResult.text = formatResult(result)
+                } catch (e: Exception) {
+                    tvResult.text = ""
+                }
+            } else {
+                tvResult.text = ""
+            }
+            return
+        }
+
+        // 结尾是 %：直接计算当前整个式子（支持 9% → 0.09）
+        if (lastChar == '%') {
+            try {
+                val result = evaluate(expr)
+                tvResult.text = formatResult(result)
+            } catch (e: Exception) {
+                tvResult.text = ""
+            }
+            return
+        }
+
+        // 其他不完整情况
+        if (lastChar in ".(" || expr.endsWith("sin(") || expr.endsWith("cos(") ||
+            expr.endsWith("tan(") || expr.endsWith("ln(") || expr.endsWith("log(") || expr.endsWith("sqrt(")) {
+            tvResult.text = ""
+            return
+        }
+
+        // 正常完整表达式
         try {
             val result = evaluate(expr)
             tvResult.text = formatResult(result)
         } catch (e: Exception) {
-            // 不合法时不显示错误
+            tvResult.text = ""
         }
     }
+
+
+// ========== 辅助函数：提取表达式中最后一个数字 ==========
+    /**
+     * 从表达式中提取最后一个连续的数字（包含小数点）
+     * 例如 "9+" 提取 "9"， "123.45+" 提取 "123.45"， "sin(30" 提取 "30"
+     */
+    private fun extractLastNumber(expr: String): String {
+        // 匹配规则：寻找最后一组数字，可能包含小数点和负号
+        val pattern = """-?\d+\.?\d*$""".toRegex()
+        val match = pattern.find(expr)
+        return match?.value ?: ""
+    }
+
 
     private fun onEqualsClick() {
         val expr = tvExpression.text.toString()
@@ -246,40 +279,26 @@ class MainActivity : AppCompatActivity() {
 
             tvResult.post {
                 resetResultAnimation()
+                val originalExprColor = tvExpression.currentTextColor
+                val originalResColor = tvResult.currentTextColor
 
-                // 1. 保存原始颜色（用于交换）
-                val originalExprColor = tvExpression.currentTextColor // 通常是黑色
-                val originalResColor = tvResult.currentTextColor     // 通常是灰色
-
-                // 2. 设置缩放锚点（保持你完美的动画方向）
                 tvExpression.pivotX = tvExpression.width.toFloat()
                 tvExpression.pivotY = 0f
                 tvResult.pivotX = tvResult.width.toFloat()
                 tvResult.pivotY = tvResult.height.toFloat()
 
-                // 3. 缩放动画（原有逻辑，保持不变）
                 val animExprScaleX = ObjectAnimator.ofFloat(tvExpression, "scaleX", 1f, 0.77f)
                 val animExprScaleY = ObjectAnimator.ofFloat(tvExpression, "scaleY", 1f, 0.77f)
                 val animResScaleX = ObjectAnimator.ofFloat(tvResult, "scaleX", 1f, 1.3f)
                 val animResScaleY = ObjectAnimator.ofFloat(tvResult, "scaleY", 1f, 1.3f)
 
-                // 4. 新增：颜色互换动画（核心亮点）
                 val animExprColor = ObjectAnimator.ofObject(
-                    tvExpression,
-                    "textColor",
-                    ArgbEvaluator(),
-                    originalExprColor,
-                    originalResColor // 表达式变灰
+                    tvExpression, "textColor", ArgbEvaluator(), originalExprColor, originalResColor
                 )
                 val animResColor = ObjectAnimator.ofObject(
-                    tvResult,
-                    "textColor",
-                    ArgbEvaluator(),
-                    originalResColor,
-                    originalExprColor // 结果变黑
+                    tvResult, "textColor", ArgbEvaluator(), originalResColor, originalExprColor
                 )
 
-                // 5. 组合所有动画，同时执行
                 val animatorSet = AnimatorSet()
                 animatorSet.playTogether(
                     animExprScaleX, animExprScaleY, animExprColor,
@@ -288,10 +307,8 @@ class MainActivity : AppCompatActivity() {
                 animatorSet.duration = 200
                 animatorSet.interpolator = DecelerateInterpolator()
 
-                // 6. 动画结束后固化状态（防止闪烁）
                 animatorSet.addListener(object : Animator.AnimatorListener {
                     override fun onAnimationEnd(animation: Animator) {
-                        // 强制设置最终颜色，确保动画结束后颜色稳定
                         tvExpression.setTextColor(originalResColor)
                         tvResult.setTextColor(originalExprColor)
                     }
@@ -299,7 +316,6 @@ class MainActivity : AppCompatActivity() {
                     override fun onAnimationCancel(animation: Animator) {}
                     override fun onAnimationRepeat(animation: Animator) {}
                 })
-
                 animatorSet.start()
             }
         } catch (e: Exception) {
@@ -307,16 +323,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-
-
-
     private fun resetResultAnimation() {
-        // 1. 保留你原有对 tvResult 的重置
         tvResult.scaleX = 1f
         tvResult.scaleY = 1f
         tvResult.translationY = 0f
 
-        // 2. 新增：补全 tvExpression 的重置（解决动画残留）
         tvExpression.scaleX = 1f
         tvExpression.scaleY = 1f
         tvExpression.alpha = 1f
@@ -332,25 +343,18 @@ class MainActivity : AppCompatActivity() {
         return this == floor(this) && !isInfinite()
     }
 
-    // 强化版计算引擎（高容错）
     private fun evaluate(expr: String): Double {
         var s = expr
             .replace("×", "*").replace("÷", "/")
             .replace("π", Math.PI.toString())
             .replace("e", Math.E.toString())
             .replace("√(", "sqrt(").replace("√", "sqrt")
-            .replace(" ", "") // 自动去空格
+            .replace(" ", "")
 
-        // 百分号处理：只在等号时计算
         s = processPercent(s)
-
-        // 容错：自动补全右括号
         s = autoCloseParentheses(s)
-
-        // 容错：sin30 → sin(30)、cos 45 → cos(45)
         s = autoInsertParentheses(s)
 
-        // 函数计算
         s = replaceSingleArgFunc(s, "sin") { Math.sin(Math.toRadians(it)) }
         s = replaceSingleArgFunc(s, "cos") { Math.cos(Math.toRadians(it)) }
         s = replaceSingleArgFunc(s, "tan") { Math.tan(Math.toRadians(it)) }
@@ -362,28 +366,25 @@ class MainActivity : AppCompatActivity() {
         return simpleEval(s)
     }
 
-    // 百分号：9% → 9/100
     private fun processPercent(s: String): String {
         val regex = "(\\d+(\\.\\d+)?)%".toRegex()
+        // 修复点：将 (num / 100) 转为 toString()
         return regex.replace(s) {
             val num = it.groupValues[1].toDouble()
             (num / 100).toString()
         }
     }
 
-    // 自动补全未闭合的 )
+
     private fun autoCloseParentheses(s: String): String {
         val open = s.count { it == '(' }
         val close = s.count { it == ')' }
         return s + ")".repeat(maxOf(open - close, 0))
     }
 
-    // 容错：sin30 → sin(30)
     private fun autoInsertParentheses(s: String): String {
         val funcPattern = "(sin|cos|tan|ln|log|sqrt)(\\d)".toRegex()
-        return funcPattern.replace(s) { m ->
-            "${m.groupValues[1]}(${m.groupValues[2]}"
-        }
+        return funcPattern.replace(s) { m -> "${m.groupValues[1]}(${m.groupValues[2]}" }
     }
 
     private fun replaceSingleArgFunc(s: String, name: String, func: (Double) -> Double): String {
@@ -433,7 +434,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // 历史
     private fun saveHistory() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putStringSet(HISTORY_KEY, HashSet(historyList)).apply()
@@ -468,12 +468,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMoreOptionsDialog() {
         data class DialogOption(val title: String, val iconRes: Int, val onClick: () -> Unit)
-
-        // 主菜单选项
         val mainOptions = listOf(
-            DialogOption("更改主题颜色", R.drawable.baseline_color_lens_24) {
-                showThemeSubMenu()
-            },
+            DialogOption("更改主题颜色", R.drawable.baseline_color_lens_24) { showThemeSubMenu() },
             DialogOption("关于", R.drawable.baseline_info_24) {
                 startActivity(Intent(this@MainActivity, AboutActivity::class.java))
             }
@@ -493,16 +489,12 @@ class MainActivity : AppCompatActivity() {
 
         MaterialAlertDialogBuilder(this)
             .setTitle("更多选项")
-            .setAdapter(mainAdapter) { _, which ->
-                mainOptions[which].onClick()
-            }
+            .setAdapter(mainAdapter) { _, which -> mainOptions[which].onClick() }
             .show()
     }
 
-    // 主题子菜单
     private fun showThemeSubMenu() {
         data class ThemeOption(val title: String, val iconRes: Int, val index: Int)
-
         val themeOptions = listOf(
             ThemeOption("动态取色（默认）", R.drawable.baseline_palette_24, -1),
             ThemeOption("靛蓝主题", R.drawable.baseline_color_lens_24, 0),
@@ -529,14 +521,10 @@ class MainActivity : AppCompatActivity() {
             .setAdapter(adapter) { _, which ->
                 val selected = themeOptions[which]
                 if (selected.index == -1) {
-                    // 动态取色：清除保存的主题，恢复系统默认
-                    val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    prefs.edit().remove(THEME_KEY).apply()
+                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().remove(THEME_KEY).apply()
                 } else {
                     applyThemeAndRestart(selected.index)
                 }
-                // 应用后直接重启
-                val intent = intent
                 finish()
                 startActivity(intent)
             }
